@@ -18,8 +18,174 @@ import HeroVideo from './components/HeroVideo';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { 
   ArrowRight, Shield, Cpu, FileText, CheckCircle2, 
-  Zap, Award, Activity, Compass, Lock, Building, Play, Eye
+  Zap, Award, Activity, Compass, Lock, Building, Play, Eye,
+  Search, BarChart3, Network, Menu, X, Globe, Layers, BrainCircuit
 } from 'lucide-react';
+
+function TenderLiveLanding({ onEnterApp }: { onEnterApp: () => void }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const features = [
+    { icon: Compass, title: 'Intelligent Tender Discovery', text: 'Discover opportunities across GeM, CPPP, and supported procurement portals.' },
+    { icon: FileText, title: 'AI Document Intelligence', text: 'Extract important requirements and obligations from tender documents.' },
+    { icon: Shield, title: 'Eligibility Analysis', text: 'Evaluate tender requirements against real company capabilities.' },
+    { icon: BarChart3, title: 'Smart Tender Scoring', text: 'Prioritize opportunities using transparent, data-backed scoring.' },
+    { icon: BrainCircuit, title: 'Automated Summarization', text: 'Convert lengthy bid documents into actionable decision briefs.' },
+    { icon: Activity, title: 'Real-Time Monitoring', text: 'Track discovery and processing activity through live task events.' },
+  ];
+
+  const scrollTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    setMenuOpen(false);
+  };
+
+  return (
+    <div className="min-h-screen overflow-x-hidden bg-white text-[#172033]">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 lg:px-8">
+          <button onClick={() => scrollTo('home')} className="flex items-center gap-3 text-left" aria-label="TenderLive home">
+            <span className="grid h-9 w-9 place-items-center rounded-lg bg-[#111827] text-sm font-extrabold text-[#D4AF4A]">TL</span>
+            <span>
+              <span className="block font-['Manrope'] text-base font-extrabold leading-none">TenderLive</span>
+              <span className="mt-1 block text-[9px] font-bold uppercase tracking-[0.22em] text-[#B18A32]">Enterprise AI</span>
+            </span>
+          </button>
+          <nav className="hidden items-center gap-8 text-sm font-semibold text-slate-600 lg:flex" aria-label="Public navigation">
+            <button onClick={() => scrollTo('home')} className="hover:text-[#172033]">Home</button>
+            <button onClick={() => scrollTo('features')} className="hover:text-[#172033]">Features</button>
+            <button onClick={() => scrollTo('how-it-works')} className="hover:text-[#172033]">How It Works</button>
+            <button onClick={() => scrollTo('solutions')} className="hover:text-[#172033]">Solutions</button>
+            <button onClick={() => scrollTo('about')} className="hover:text-[#172033]">About</button>
+          </nav>
+          <div className="hidden items-center gap-3 lg:flex">
+            <button onClick={onEnterApp} className="px-3 py-2 text-sm font-bold text-[#172033]">Sign In</button>
+            <button onClick={onEnterApp} className="rounded-lg bg-[#D4AF4A] px-4 py-2.5 text-sm font-extrabold text-[#111827] shadow-sm hover:bg-[#C49B35]">Get Started</button>
+          </div>
+          <button className="rounded-lg border border-slate-200 p-2 lg:hidden" onClick={() => setMenuOpen(v => !v)} aria-label="Toggle menu">
+            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+        {menuOpen && (
+          <nav className="border-t border-slate-200 bg-white px-5 py-4 lg:hidden">
+            {['home','features','how-it-works','solutions','about'].map((id, i) => (
+              <button key={id} onClick={() => scrollTo(id)} className="block w-full py-2.5 text-left text-sm font-semibold capitalize">
+                {['Home','Features','How It Works','Solutions','About'][i]}
+              </button>
+            ))}
+            <button onClick={onEnterApp} className="mt-3 w-full rounded-lg bg-[#D4AF4A] px-4 py-3 text-sm font-extrabold">Get Started</button>
+          </nav>
+        )}
+      </header>
+
+      <main>
+        <section id="home" className="relative overflow-hidden border-b border-slate-200 bg-[#F8FAFC] pt-28">
+          <div className="absolute left-[8%] top-36 h-48 w-48 rounded-full bg-[#D4AF4A]/10 blur-3xl" />
+          <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 lg:grid-cols-[0.92fr_1.08fr] lg:px-8 lg:pb-24">
+            <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} className="max-w-xl">
+              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#D4AF4A]/30 bg-white px-3 py-1.5 text-xs font-bold text-[#8A662D]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" /> Built for smarter procurement decisions.
+              </div>
+              <h1 className="font-['Manrope'] text-5xl font-extrabold leading-[1.03] tracking-[-0.04em] text-[#111827] md:text-6xl">
+                Turn Tender Intelligence Into Your <span className="text-[#B18A32]">Competitive Advantage.</span>
+              </h1>
+              <p className="mt-6 max-w-lg text-lg leading-8 text-slate-600">
+                Discover opportunities, automate tender analysis, evaluate eligibility, and make smarter bidding decisions with AI-powered intelligence.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <button onClick={onEnterApp} className="inline-flex items-center gap-2 rounded-lg bg-[#111827] px-5 py-3.5 text-sm font-extrabold text-white hover:bg-[#172033]">
+                  Explore Intelligence <ArrowRight className="h-4 w-4" />
+                </button>
+                <button onClick={() => scrollTo('how-it-works')} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3.5 text-sm font-extrabold">
+                  <Play className="h-4 w-4" /> See How It Works
+                </button>
+              </div>
+            </motion.div>
+
+            <motion.div initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.12 }} className="relative">
+              <div className="rounded-2xl border border-slate-300 bg-white p-2 shadow-[0_24px_70px_rgba(15,23,42,0.14)]">
+                <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
+                  <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-3">
+                    <div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-emerald-500"/><span className="text-xs font-bold">Intelligence Overview</span></div>
+                    <span className="rounded-md border border-slate-200 bg-white px-2 py-1 font-mono text-[10px] text-slate-500">LIVE</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    {[['Active tenders','Indexed'], ['AI eligibility','Evaluated'], ['Tender discovery','Connected'], ['AI processing','Running']].map(([a,b], i) => (
+                      <div key={a} className="rounded-lg border border-slate-200 bg-white p-3">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{a}</div>
+                        <div className="mt-2 flex items-end justify-between"><span className="font-['JetBrains_Mono'] text-xl font-bold">{i === 0 ? '—' : i === 1 ? '—' : i === 2 ? '—' : '—'}</span><Activity className="h-4 w-4 text-[#D4AF4A]" /></div>
+                        <div className="mt-1 text-[10px] text-slate-500">{b} from backend</div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-3 grid gap-3 md:grid-cols-[1.3fr_.7fr]">
+                    <div className="h-32 rounded-lg border border-slate-200 bg-white p-3">
+                      <div className="text-[10px] font-bold text-slate-500">PORTAL INTELLIGENCE</div>
+                      <div className="mt-5 flex h-16 items-end gap-2">{[35,55,44,72,58,82,68].map((h,i)=><div key={i} className="flex-1 rounded-t bg-[#D4AF4A]" style={{height:`${h}%`,opacity:.35+i*.08}} />)}</div>
+                    </div>
+                    <div className="rounded-lg bg-[#111827] p-3 text-white">
+                      <div className="font-mono text-[9px] text-[#D4AF4A]">LIVE INTELLIGENCE</div>
+                      <div className="mt-3 space-y-2 font-mono text-[9px] text-slate-300"><p>Awaiting stream events</p><p>Node status monitored</p></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        <section id="solutions" className="border-b border-slate-200 py-12">
+          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-5 lg:grid-cols-4 lg:px-8">
+            {[['GeM', 'Portal discovery'],['CPPP','Portal discovery'],['AI Analysis','Document intelligence'],['Eligibility','Company matching']].map(([title,text]) => (
+              <div key={title} className="border-l-2 border-[#D4AF4A] pl-4"><div className="font-['Manrope'] font-extrabold">{title}</div><div className="mt-1 text-xs text-slate-500">{text}</div></div>
+            ))}
+          </div>
+        </section>
+
+        <section id="features" className="py-20 lg:py-24">
+          <div className="mx-auto max-w-7xl px-5 lg:px-8">
+            <div className="max-w-xl"><span className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B18A32]">Platform capabilities</span><h2 className="mt-3 font-['Manrope'] text-4xl font-extrabold tracking-tight md:text-5xl">Everything You Need to Bid Smarter.</h2></div>
+            <div className="mt-10 grid gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 md:grid-cols-2 lg:grid-cols-3">
+              {features.map(({icon: Icon,title,text}) => (
+                <div key={title} className="group bg-white p-6 transition hover:bg-[#F8FAFC]">
+                  <div className="grid h-10 w-10 place-items-center rounded-lg border border-slate-200 bg-slate-50 text-[#A07840]"><Icon className="h-5 w-5"/></div>
+                  <h3 className="mt-5 font-['Manrope'] text-lg font-extrabold">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="how-it-works" className="border-y border-slate-200 bg-[#F8FAFC] py-20">
+          <div className="mx-auto max-w-7xl px-5 lg:px-8">
+            <h2 className="font-['Manrope'] text-4xl font-extrabold">From discovery to decision.</h2>
+            <div className="mt-10 grid gap-4 md:grid-cols-5">
+              {[['01','Discover','Find relevant tenders across supported portals.'],['02','Analyze','Extract requirements from tender documents.'],['03','Evaluate','Check eligibility and missing requirements.'],['04','Score','Rank opportunities by suitability.'],['05','Decide','Make informed bidding decisions.']].map(([n,title,text],i) => (
+                <div key={n} className="relative border-t-2 border-slate-300 pt-5"><span className="font-mono text-xs font-bold text-[#B18A32]">{n}</span><h3 className="mt-3 font-['Manrope'] text-lg font-extrabold">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>{i<4&&<div className="absolute -right-3 top-[-6px] hidden h-2.5 w-2.5 rounded-full bg-[#D4AF4A] md:block"/>}</div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="about" className="py-20">
+          <div className="mx-auto max-w-7xl px-5 lg:px-8">
+            <div className="overflow-hidden rounded-2xl bg-[#111827] px-6 py-14 text-center text-white md:px-12">
+              <Network className="mx-auto h-8 w-8 text-[#D4AF4A]" />
+              <h2 className="mt-5 font-['Manrope'] text-4xl font-extrabold md:text-5xl">Stop Searching. Start Winning Smarter.</h2>
+              <p className="mx-auto mt-4 max-w-2xl text-slate-300">Bring tender discovery, document intelligence, and opportunity evaluation into one intelligent workspace.</p>
+              <button onClick={onEnterApp} className="mt-8 rounded-lg bg-[#D4AF4A] px-6 py-3.5 text-sm font-extrabold text-[#111827]">Get Started <ArrowRight className="ml-2 inline h-4 w-4"/></button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-slate-200 py-8">
+        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 text-sm text-slate-500 md:flex-row md:items-center md:justify-between lg:px-8">
+          <div className="font-['Manrope'] font-extrabold text-[#172033]">TenderLive <span className="ml-2 text-xs font-semibold text-[#B18A32]">ENTERPRISE AI</span></div>
+          <nav className="flex flex-wrap gap-5"><button>Features</button><button>About</button><button>Contact</button><button>Privacy</button><button>Terms</button></nav>
+        </div>
+      </footer>
+    </div>
+  );
+}
 
 function MorphingText({ texts }: { texts: string[] }) {
   const [index, setIndex] = useState(0);
@@ -61,6 +227,18 @@ export default function App() {
   // Tab control
   const [activeTab, setActiveTab] = useState('dashboard');
   const [showLoginModal, setShowLoginModal] = useState(false);
+  const [route, setRoute] = useState(window.location.pathname === '/app' ? 'app' : 'public');
+
+  useEffect(() => {
+    const handlePopState = () => setRoute(window.location.pathname === '/app' ? 'app' : 'public');
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const enterApp = () => {
+    window.history.pushState({}, '', '/app');
+    setRoute('app');
+  };
   
   // Data lists state
   const [tenders, setTenders] = useState<Tender[]>([]);
@@ -1113,6 +1291,10 @@ export default function App() {
 
   // 10. DISPLAY FULL PLATFORM IF LOGGED IN
   const activeUploadTask = tasks.find(t => t.id === activeUploadTaskId) || null;
+
+  if (route === 'public') {
+    return <TenderLiveLanding onEnterApp={enterApp} />;
+  }
 
   return (
     <Layout

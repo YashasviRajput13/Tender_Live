@@ -9,7 +9,8 @@ import {
   Cpu,
   CheckCircle2,
   XCircle,
-  BarChart3
+  BarChart3,
+  ExternalLink
 } from 'lucide-react';
 import { Tender, EligibilityReport } from '../types';
 import { API_BASE_URL } from '../api';
@@ -157,7 +158,7 @@ export default function TenderDetails({
         initial={{ x: 600, opacity: 0.9 }}
         animate={{ x: 0, opacity: 1 }}
         transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-        className="fixed inset-y-0 right-0 w-[600px] bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-[−8px_0_40px_rgba(0,0,0,0.08)] flex flex-col z-50 overflow-hidden font-sans select-none"
+        className="fixed inset-y-0 right-0 w-full max-w-[600px] bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-[−8px_0_40px_rgba(0,0,0,0.08)] flex flex-col z-50 overflow-hidden font-sans select-none"
       >
         
         {/* DRAWER HEADER */}
@@ -200,9 +201,9 @@ export default function TenderDetails({
                 className="py-2 px-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-[#C9A84C]/5 dark:hover:bg-[#C9A84C]/10 hover:text-[#C9A84C] hover:border-[#C9A84C]/30 text-xs font-bold transition-all flex items-center space-x-2"
               >
                 {tender.pdf_url ? (
-                  <>📄 <span>View Official PDF</span></>
+                  <><Download className="h-3.5 w-3.5" /> <span>View Official PDF</span></>
                 ) : (
-                  <>🔗 <span>Open Official Tender Page</span></>
+                  <><ExternalLink className="h-3.5 w-3.5" /> <span>Open Official Tender Page</span></>
                 )}
               </button>
             </div>
