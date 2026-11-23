@@ -13,7 +13,7 @@ import TenderList from './components/TenderList';
 import TenderDetails from './components/TenderDetails';
 import CompanyProfile from './components/CompanyProfile';
 import DocAnalyzer from './components/DocAnalyzer';
-import { API_BASE_URL } from './api';
+import { API_BASE_URL, DEMO_COMPANY } from './api';
 import HeroVideo from './components/HeroVideo';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { 
@@ -223,6 +223,20 @@ export default function App() {
       fetchUserData();
     } else {
       delete axios.defaults.headers.common.Authorization;
+      const formData = new URLSearchParams();
+      formData.append('grant_type', 'password');
+      formData.append('username', 'user@tenderai.com');
+      formData.append('password', 'user_secure_pwd_123');
+      axios.post(`${API_BASE_URL}/api/auth/login`, formData, {
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+      }).then((response) => {
+        const accessToken = response.data.access_token;
+        localStorage.setItem('token', accessToken);
+        setToken(accessToken);
+      }).catch((err) => {
+        console.error('Demo login failed', err);
+        setLoginError('Demo login failed. Please check the backend.');
+      });
     }
   }, [token]);
 
@@ -1147,7 +1161,7 @@ export default function App() {
 
       {activeTab === 'company' && (
         <CompanyProfile
-          company={company}
+          company={company || DEMO_COMPANY}
           onSaveProfile={handleSaveProfile}
           saving={false}
         />
