@@ -1,3 +1,4 @@
+import json
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 import models
@@ -75,7 +76,18 @@ async def login_access_token(request: Request, db: Session = Depends(get_db)):
     password = None
 
     if content_type.startswith("application/json"):
-        payload = await request.json()
+        try:
+            payload = await request.json()
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Request body must contain valid JSON.",
+            )
+        if not isinstance(payload, dict):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Request body must be a JSON object.",
+            )
         username = payload.get("username") or payload.get("email")
         password = payload.get("password")
     else:
@@ -83,7 +95,12 @@ async def login_access_token(request: Request, db: Session = Depends(get_db)):
         username = form.get("username") or form.get("email")
         password = form.get("password")
 
-    if not username or not password:
+    if (
+        not isinstance(username, str)
+        or not username.strip()
+        or not isinstance(password, str)
+        or not password
+    ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Username and password must be provided.",

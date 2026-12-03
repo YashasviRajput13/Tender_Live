@@ -448,8 +448,45 @@ Required backend environment variables are `DATABASE_URL`, `REDIS_URL`,
 `FRONTEND_URL`. Set `FRONTEND_URL` to the deployed Vercel origin, for example
 `https://tender-live.vercel.app`. The frontend requires `VITE_API_URL` set to
 the deployed backend origin, for example `https://tender-live-backend.onrender.com`.
+Set `VITE_API_URL` in the Vercel Production environment (and Preview if preview
+deployments should call the production API), then redeploy: Vite embeds this
+value at build time. `FRONTEND_URL` accepts comma-separated origins; include
+only trusted origins. The API also allows the listed localhost development
+origins. CORS allows credentialed requests with authorization/JSON headers and
+the API's GET, POST, PUT, PATCH, DELETE, OPTIONS, and HEAD methods.
 
-The `/health` endpoint can be used as the Render health check. Uploaded files
+To check the deployed service from a shell, first verify its health and CORS
+preflight:
+
+```bash
+curl -i https://tender-live-backend.onrender.com/health
+curl -i -X OPTIONS https://tender-live-backend.onrender.com/api/tasks/start \
+  -H 'Origin: https://tender-live.vercel.app' \
+  -H 'Access-Control-Request-Method: POST' \
+  -H 'Access-Control-Request-Headers: authorization,content-type'
+```
+
+Then POST valid JSON to `/api/auth/login` or `/api/tasks/start` with an
+authorized test account/token. A `401` is expected without valid credentials;
+it confirms the request reached the API, unlike a network/CORS failure.
+Unexpected backend exceptions are logged by the Render service and returned
+as JSON `500` responses with CORS headers, so inspect the Render service logs
+for their stack traces.
+
+On Render, set `APP_ENV=production` and set `DATABASE_URL` to the connection
+string for the existing Render PostgreSQL database (prefer the Render internal
+connection URL for a service in the same region). Do not include
+`postgresql+psycopg://` unless the `psycopg` driver is installed; this project
+installs both `psycopg` 3 and `psycopg2-binary` to support either SQLAlchemy URL
+driver. The backend verifies the configured database connection at process
+startup and exits instead of silently switching production traffic to SQLite.
+SQLite remains available for local development through
+`LOCAL_DB_FALLBACK_URL=sqlite:///./dev.db` or by explicitly setting
+`DATABASE_URL=sqlite:///./dev.db`. This change does not recreate or migrate the
+production database.
+
+The `/` and `/health` endpoints return backend status and can be used as the
+Render health check. Uploaded files
 are stored on the service filesystem, so production deployments that need files
 to survive restarts should mount persistent storage or configure object storage.
 ### 3. Frontend Setup

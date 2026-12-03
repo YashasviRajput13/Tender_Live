@@ -16,9 +16,8 @@ else:
 
 
 class Settings(BaseSettings):
-    DATABASE_URL: str = (
-        "postgresql://postgres:postgres_secure_pwd@127.0.0.1:5432/tenderai"
-    )
+    APP_ENV: str = "development"
+    DATABASE_URL: str = ""
     LOCAL_DB_FALLBACK_URL: str = "sqlite:///./dev.db"
     REDIS_URL: str = "redis://127.0.0.1:6379/0"
 

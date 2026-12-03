@@ -24,6 +24,7 @@ export default function Dashboard(props: DashboardProps) {
   const [dateFilter, setDateFilter] = useState('30');
   const activeTasks = tasks.filter(task => task.status === 'running' || task.status === 'pending').length;
   const today = new Date();
+  const activeBids = tenders.filter(tender => tender.deadline && new Date(tender.deadline).getTime() >= today.getTime()).length;
   const newToday = tenders.filter(tender => new Date(tender.created_at).toDateString() === today.toDateString()).length;
   const closingSoon = tenders.filter(tender => {
     if (!tender.deadline) return false;
@@ -45,7 +46,7 @@ export default function Dashboard(props: DashboardProps) {
 
   const cards = [
     { label: 'Total Tenders', value: tenders.length, icon: Briefcase, detail: 'Indexed records' },
-    { label: 'Active Bids', value: closingSoon, icon: CalendarClock, detail: 'Closing within 15 days' },
+    { label: 'Active Bids', value: activeBids, icon: CalendarClock, detail: 'Deadline has not passed' },
     { label: 'New Today', value: newToday, icon: TrendingUp, detail: 'Discovered today' },
     { label: 'Eligible Opportunities', value: eligible, icon: ShieldCheck, detail: analyzed ? 'From evaluations' : 'No evaluations yet' },
     { label: 'Closing Soon', value: closingSoon, icon: Zap, detail: 'Next 15 days' },

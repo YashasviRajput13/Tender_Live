@@ -1,6 +1,7 @@
 import logging
 from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.responses import JSONResponse
 from sqlalchemy.orm import Session
 from typing import List
 
@@ -34,10 +35,9 @@ app = FastAPI(
     version="1.0.0",
 )
 
-# CORS Policy configuration
 import os
 
-origins = [
+default_origins = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "http://localhost:5174",
@@ -47,24 +47,50 @@ origins = [
     "https://tender-live.vercel.app",
 ]
 
-# Allow dynamic Vercel URLs or specific production URL
 frontend_url = os.environ.get("FRONTEND_URL")
-if frontend_url:
-    origins.extend(
-        origin.strip()
-        for origin in frontend_url.split(",")
+origins = list(
+    dict.fromkeys(
+        origin.strip().rstrip("/")
+        for origin in [*default_origins, *(frontend_url or "").split(",")]
         if origin.strip()
     )
-    
-# Allow wildcard for vercel preview deployments if desired, but we'll stick to env var for security.
-# To allow wildcard Vercel previews you could use regex or add them dynamically.
+)
 
+
+class UnhandledErrorMiddleware:
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        try:
+            await self.app(scope, receive, send)
+        except Exception:
+            logger.exception(
+                "Unhandled API error for %s %s",
+                scope.get("method"),
+                scope.get("path"),
+            )
+            response = JSONResponse(
+                status_code=500,
+                content={
+                    "detail": "An unexpected server error occurred. Check the backend logs for details."
+                },
+            )
+            await response(scope, receive, send)
+
+
+# Register the error boundary first so CORS wraps its error responses too.
+app.add_middleware(UnhandledErrorMiddleware)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,  # Configured for Vercel & Local
+    allow_origins=origins,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"],
+    allow_headers=["Authorization", "Content-Type", "Accept", "X-Requested-With"],
 )
 
 # Wire API Routers
@@ -79,6 +105,11 @@ app.include_router(reports_router.router)
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
+
+
+@app.get("/")
+def root():
+    return {"status": "ok", "service": "TenderAI API"}
 
 
 @app.get("/api/notifications", response_model=List[schemas.NotificationOut])

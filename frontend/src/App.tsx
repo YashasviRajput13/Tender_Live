@@ -13,7 +13,7 @@ import TenderList from './components/TenderList';
 import TenderDetails from './components/TenderDetails';
 import CompanyProfile from './components/CompanyProfile';
 import DocAnalyzer from './components/DocAnalyzer';
-import { API_BASE_URL, DEMO_COMPANY } from './api';
+import { API_BASE_URL, DEMO_COMPANY, getApiErrorMessage } from './api';
 import HeroVideo from './components/HeroVideo';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { 
@@ -271,7 +271,6 @@ export default function App() {
 
   // 1. JWT LOGIN
   const handleLoginSubmit = async (e: React.FormEvent) => {
-    console.log('handleLoginSubmit called', { loginEmail, loginPassword });
     e.preventDefault();
     setLoginError('');
     try {
@@ -288,7 +287,7 @@ export default function App() {
       localStorage.setItem('token', access_token);
       setToken(access_token);
     } catch (err: any) {
-      setLoginError(err.response?.data?.detail || 'Incorrect email or password.');
+      setLoginError(getApiErrorMessage(err, 'Login failed.'));
     }
   };
 
@@ -319,7 +318,7 @@ export default function App() {
 
       return response.data as AgentTask[];
     } catch (err: any) {
-      const message = err.response?.data?.detail || err.message || 'Failed to fetch tasks.';
+      const message = getApiErrorMessage(err, 'Failed to fetch tasks.');
       console.error(message, err);
       setApiError(message);
       return [];
@@ -335,7 +334,7 @@ export default function App() {
       setTenders(tenderResponse.data);
       setApiError(null);
     } catch (err: any) {
-      const message = err.response?.data?.detail || err.message || 'Failed to refresh tenders.';
+      const message = getApiErrorMessage(err, 'Failed to refresh tenders.');
       console.error(message, err);
       setApiError(message);
     }
@@ -389,7 +388,7 @@ export default function App() {
         setLoginError('Your session expired. Please sign in again.');
         return;
       }
-      const message = err.response?.data?.detail || err.message || 'Failed to load user credentials.';
+      const message = getApiErrorMessage(err, 'Failed to load user data.');
       console.error(message, err);
       setApiError(message);
     }
@@ -413,7 +412,7 @@ export default function App() {
         setToken(accessToken);
       }).catch((err) => {
         console.error('Demo login failed', err);
-        setLoginError('Demo login failed. Please check the backend.');
+        setLoginError(getApiErrorMessage(err, 'Demo login failed.'));
       });
     }
   }, [token]);
@@ -661,7 +660,7 @@ export default function App() {
       setTasks((prev) => [response.data, ...prev]);
       startDiscoveryPolling();
     } catch (err: any) {
-      const message = err.response?.data?.detail || err.message || 'Discovery request failed.';
+      const message = getApiErrorMessage(err, 'Discovery request failed.');
       console.error('Discovery request failed', message, err);
       setApiError(message);
       stopDiscoveryPolling();
@@ -677,8 +676,9 @@ export default function App() {
         task_type: 'analysis', 
         target_id: String(tenderId) 
       }, config);
-    } catch (e) {
-      console.error(e);
+    } catch (error) {
+      console.error(error);
+      setApiError(getApiErrorMessage(error, 'Analysis request failed.'));
       setAnalyzingTenderId(null);
     }
   };
